@@ -28,7 +28,7 @@ import {
 import { type ReactNode, useMemo, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useParams } from 'react-router-dom'
 import './App.css'
-import MediaUploader from "./components/upload/MediaUploader";
+import MediaUploader from '../features/gallery/components/MediaUploader'
 import {
   administration,
   aiFeatures,
@@ -39,7 +39,7 @@ import {
   roadmapItems,
   schoolDirectory,
   teachers,
-} from './data'
+} from '../config/schoolPulseData'
 
 const resourceIconMap = {
   Mathematics: BookOpen,
