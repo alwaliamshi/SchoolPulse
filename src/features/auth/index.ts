@@ -19,5 +19,7 @@ export {
   schoolLeadershipRoles,
   schoolPulseRoles,
   schoolScopedRoles,
+  supportedPermissions,
+  teacherWorkflowPermissions,
 } from './permissions'
 export type { Permission, SchoolPulseRole } from './permissions'

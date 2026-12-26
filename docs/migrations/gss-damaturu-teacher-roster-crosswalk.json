@@ -1,0 +1,418 @@
+{
+  "formatVersion": 1,
+  "schoolId": "gss-damaturu",
+  "sourceRosterDate": "2026-05-15",
+  "sourceRosterFile": "GSS_Damaturu_Academic_Roster_2026_Sanitized.csv",
+  "summary": {
+    "officialRecordCount": 66,
+    "existingMatchCount": 50,
+    "newRecordRequiredCount": 16
+  },
+  "migrationNote": "Preserve the existing teacher IDs for all 50 confirmed matches. Use each official roster name as the canonical name. Proposed IDs for new records are based on the official roster serial and must be stored permanently after approval, not regenerated from names. This crosswalk does not create accounts, assign permissions, or publish profiles.",
+  "officialStaff": [
+    {
+      "officialRosterSerial": 1,
+      "canonicalName": "AUWAL MUHAMMAD GARBA",
+      "proposedTeacherId": "gss-damaturu-staff-001",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 2,
+      "canonicalName": "ABUBAKAR BABA",
+      "proposedTeacherId": "gss-damaturu-staff-002",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 3,
+      "canonicalName": "HAUWA BALA JARMAI",
+      "proposedTeacherId": "gss-damaturu-staff-003",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 4,
+      "canonicalName": "ALHAJI ABUBAKAR",
+      "proposedTeacherId": "gss-damaturu-staff-004",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 5,
+      "canonicalName": "BABA MODU ALI",
+      "teacherId": "baba-modu-ali",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 6,
+      "canonicalName": "ABDULHAMID AMINU",
+      "teacherId": "aminu-abdulhamid",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 7,
+      "canonicalName": "ABU MUHAMMAD MUSTAPHA",
+      "teacherId": "abu-muhd-mustapha",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 8,
+      "canonicalName": "ADAMU INUWA",
+      "teacherId": "adamu-inuwa",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 9,
+      "canonicalName": "HALIMA ABDULRAZAQ",
+      "teacherId": "halima-abdulrazak",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 10,
+      "canonicalName": "AMINA HARUNA",
+      "teacherId": "amina-haruna",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 11,
+      "canonicalName": "AISHA BILYAMINU M.",
+      "teacherId": "aisha-bilyaminu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 12,
+      "canonicalName": "HAUWA M. WAKILI",
+      "teacherId": "hauwa-m-wakili",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 13,
+      "canonicalName": "ADAMU ALHAJI IBRAHIM",
+      "teacherId": "alhaji-adamu-ibrahim",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 14,
+      "canonicalName": "ABDUL BUKAR DIKWA",
+      "teacherId": "abdul-bukar-dikwa",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 15,
+      "canonicalName": "TIJJANI YAKUBU",
+      "teacherId": "tijjani-yakubu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 16,
+      "canonicalName": "JOAN ISHAKU",
+      "teacherId": "joan-ishaku",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 17,
+      "canonicalName": "ALI SHERIFF BUKAR",
+      "teacherId": "ali-shariff-bukar",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 18,
+      "canonicalName": "KABIRU AHMED",
+      "teacherId": "kabir-ahmed",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 19,
+      "canonicalName": "GREMA HASSAN EL-BADAWY",
+      "teacherId": "grema-h-el-badawi",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 20,
+      "canonicalName": "UMAR SHETTIMA",
+      "teacherId": "umar-shettima",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 21,
+      "canonicalName": "MUKTARI SALISU GARBA",
+      "teacherId": "mukhtari-salisu-garba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 22,
+      "canonicalName": "FATIMA MUHAMMED",
+      "proposedTeacherId": "gss-damaturu-staff-022",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 23,
+      "canonicalName": "JUMMAI YUSUF",
+      "teacherId": "jummai-yusuf",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 24,
+      "canonicalName": "SADIYA AJI MALA",
+      "teacherId": "sadiya-aji-mala",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 25,
+      "canonicalName": "KALTUM MUSTAPHA",
+      "proposedTeacherId": "gss-damaturu-staff-025",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 26,
+      "canonicalName": "AISHA MOHAMMED D.",
+      "teacherId": "aisha-muhd-d",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 27,
+      "canonicalName": "MUTARI IBRAHIM",
+      "proposedTeacherId": "gss-damaturu-staff-027",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 28,
+      "canonicalName": "FURERA LUKMAN RARAH",
+      "teacherId": "furera-lukman-rarah",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 29,
+      "canonicalName": "AMINA WAZIRI LADAN",
+      "proposedTeacherId": "gss-damaturu-staff-029",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 30,
+      "canonicalName": "GRACE JAMES",
+      "teacherId": "grace-james",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 31,
+      "canonicalName": "ALTINE ABBA",
+      "teacherId": "altine-abba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 32,
+      "canonicalName": "KHADIJA ABUBAKAR GUJBA",
+      "teacherId": "khadija-abubakar-gujba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 33,
+      "canonicalName": "DAUDA HASSAN KATUZU",
+      "teacherId": "dauda-hassan-katuzu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 34,
+      "canonicalName": "AMINA HARUNA KAYAJI",
+      "proposedTeacherId": "gss-damaturu-staff-034",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 35,
+      "canonicalName": "ZAINAB MUSTAPHA SHERIFF",
+      "teacherId": "zainab-m-sheriff",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 36,
+      "canonicalName": "SADIQ M. ADAMU",
+      "teacherId": "sadiq-m-adam",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 37,
+      "canonicalName": "ALWALI UMARA AMSHI",
+      "teacherId": "alwali-umara-amshi",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 38,
+      "canonicalName": "MALA MUSA",
+      "proposedTeacherId": "gss-damaturu-staff-038",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 39,
+      "canonicalName": "ALTINE BUKAR",
+      "teacherId": "altine-bukar",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 40,
+      "canonicalName": "AISHA ALIYU MANASH",
+      "proposedTeacherId": "gss-damaturu-staff-040",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 41,
+      "canonicalName": "HADIZA BUKAR KORIYEL",
+      "proposedTeacherId": "gss-damaturu-staff-041",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 42,
+      "canonicalName": "SALAMATU ABBA DASKUM",
+      "teacherId": "salamatu-abba-daskum",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 43,
+      "canonicalName": "MAMMAN KABIR KOLO",
+      "teacherId": "mamman-kabir-kolo",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 44,
+      "canonicalName": "FATIMA MUHAMMAD ALIYU",
+      "teacherId": "fatima-muhd-aliyu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 45,
+      "canonicalName": "MOHAMMED ADAMU YUSUF",
+      "proposedTeacherId": "gss-damaturu-staff-045",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 46,
+      "canonicalName": "BINTA HASSAN GARBA",
+      "teacherId": "binta-hassan-garba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 47,
+      "canonicalName": "KHADIJA SADIQ ADAM",
+      "teacherId": "khadija-adam-sadiq",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 48,
+      "canonicalName": "HUSSAINA IBRAHIM FARI",
+      "teacherId": "hussaini-i-fari",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 49,
+      "canonicalName": "AISHA SHETTIMA",
+      "teacherId": "aisha-shettima",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 50,
+      "canonicalName": "AISHA ALHAJI MODU",
+      "teacherId": "aisha-modu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 51,
+      "canonicalName": "MOHAMMED ABBA KURAMA",
+      "teacherId": "muhd-abba-kurama",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 52,
+      "canonicalName": "SAMAILA ABUBAKAR",
+      "proposedTeacherId": "gss-damaturu-staff-052",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 53,
+      "canonicalName": "ABUBAKAR KARFA BIZI",
+      "teacherId": "abubakar-k-bizi",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 54,
+      "canonicalName": "HASHIMU ABBA",
+      "teacherId": "hashimu-abba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 55,
+      "canonicalName": "UMAR ADO MUHAMMAD",
+      "teacherId": "ado-muhd-umar",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 56,
+      "canonicalName": "IBRAHIM ABBA",
+      "teacherId": "ibrahim-abba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 57,
+      "canonicalName": "FATIMA ADAMU GARBA",
+      "teacherId": "fatima-adamu-garba",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 58,
+      "canonicalName": "IBRAHIM MARI BWALA",
+      "teacherId": "ibrahim-mari-bwala",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 59,
+      "canonicalName": "ZARA MUSA",
+      "teacherId": "zara-musa",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 60,
+      "canonicalName": "KHADIJA AHMAD AJI",
+      "proposedTeacherId": "gss-damaturu-staff-060",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 61,
+      "canonicalName": "HAFSAT UMAR BAGOBIRI",
+      "teacherId": "hafsat-umar-bagobiri",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 62,
+      "canonicalName": "HABIBA H. MAMUDA",
+      "proposedTeacherId": "gss-damaturu-staff-062",
+      "status": "new_record_required"
+    },
+    {
+      "officialRosterSerial": 63,
+      "canonicalName": "USMAN BULAMA ALI",
+      "teacherId": "usman-bulama-ali",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 64,
+      "canonicalName": "FATSUMA AUDU",
+      "teacherId": "fatsuma-audu",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 65,
+      "canonicalName": "ADAMU MOHAMMED",
+      "teacherId": "adamu-muhd",
+      "status": "existing_match"
+    },
+    {
+      "officialRosterSerial": 66,
+      "canonicalName": "ADAMU ZUBAIRU",
+      "teacherId": "adamu-zubairu",
+      "status": "existing_match"
+    }
+  ],
+  "legacyRecords": [
+    {
+      "teacherId": "muhd-aminu-yusuf",
+      "currentDisplayName": "Muh'd Aminu Yusuf",
+      "status": "retirement_pending",
+      "note": "Retain until reference checks are complete; perform controlled retirement only. Do not permanently delete."
+    }
+  ]
+}

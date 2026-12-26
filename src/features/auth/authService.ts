@@ -12,39 +12,9 @@ import {
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { auth, db } from '../../lib/firebase'
 import type { SchoolPulseUserProfile, SignInCredentials } from './authTypes'
-import { isSchoolPulseRole } from './permissions'
+import { parseUserProfile } from './userProfileParser'
 
 const userCollection = 'users'
-
-const toUserProfile = (id: string, value: unknown): SchoolPulseUserProfile => {
-  if (!value || typeof value !== 'object') {
-    throw new Error('User profile is empty or invalid.')
-  }
-
-  const data = value as Record<string, unknown>
-
-  if (typeof data.authUid !== 'string') {
-    throw new Error('User profile is missing authUid.')
-  }
-
-  if (typeof data.displayName !== 'string') {
-    throw new Error('User profile is missing displayName.')
-  }
-
-  if (typeof data.email !== 'string') {
-    throw new Error('User profile is missing email.')
-  }
-
-  if (typeof data.role !== 'string' || !isSchoolPulseRole(data.role)) {
-    throw new Error('User profile has an invalid SchoolPulse role.')
-  }
-
-  return {
-    ...(data as Omit<SchoolPulseUserProfile, 'id'>),
-    id,
-    role: data.role,
-  }
-}
 
 export const getUserProfile = async (authUid: string) => {
   const profileRef = doc(db, userCollection, authUid)
@@ -54,14 +24,29 @@ export const getUserProfile = async (authUid: string) => {
     return null
   }
 
-  return toUserProfile(profileSnapshot.id, profileSnapshot.data())
+  return parseUserProfile(authUid, profileSnapshot.data())
 }
 
 export const signInWithEmail = async ({ email, password }: SignInCredentials, rememberSession = true) => {
   await setPersistence(auth, rememberSession ? browserLocalPersistence : browserSessionPersistence)
 
   const credential = await signInWithEmailAndPassword(auth, email, password)
-  const profile = await getUserProfile(credential.user.uid)
+  let profile: SchoolPulseUserProfile | null
+
+  try {
+    profile = await getUserProfile(credential.user.uid)
+  } catch (profileError) {
+    try {
+      await signOut(auth)
+    } catch (signOutError) {
+      throw new AggregateError(
+        [profileError, signOutError],
+        'Unable to load the SchoolPulse profile and sign out.',
+      )
+    }
+
+    throw profileError
+  }
 
   if (!profile) {
     await signOut(auth)

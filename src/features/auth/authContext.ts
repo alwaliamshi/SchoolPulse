@@ -18,6 +18,7 @@ export interface AuthContextValue {
   can: (permission: Permission) => boolean
   canAny: (permissions: readonly Permission[]) => boolean
   canAll: (permissions: readonly Permission[]) => boolean
+  canInSchool: (permission: Permission, schoolId: string) => boolean
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

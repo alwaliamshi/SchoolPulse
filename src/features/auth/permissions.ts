@@ -1,4 +1,5 @@
 export const schoolPulseRoles = [
+  'master_admin',
   'super_admin',
   'ministry_admin',
   'school_administrator',
@@ -17,6 +18,7 @@ export const schoolPulseRoles = [
 export type SchoolPulseRole = typeof schoolPulseRoles[number]
 
 export const roleLabels: Record<SchoolPulseRole, string> = {
+  master_admin: 'Master Administrator',
   super_admin: 'Super Admin',
   ministry_admin: 'Ministry Admin',
   school_administrator: 'School Administrator',
@@ -32,7 +34,7 @@ export const roleLabels: Record<SchoolPulseRole, string> = {
   parent: 'Parent',
 }
 
-export const permissions = [
+const platformRolePermissions = [
   'platform.manage',
   'platform.audit.read',
   'platform.settings.manage',
@@ -76,7 +78,37 @@ export const permissions = [
   'notifications.read',
 ] as const
 
-export type Permission = typeof permissions[number]
+export const teacherWorkflowPermissions = [
+  'teacher.records.private.read',
+  'teacher.records.manage',
+  'teacher.identity.verify',
+  'teacher.drafts.own.manage',
+  'teacher.submissions.own.create',
+  'teacher.submissions.review',
+  'teacher.submissions.approve',
+  'teacher.profiles.publish',
+  'teacher.profiles.unpublish',
+  'teacher.records.archive',
+  'teacher.audit.read',
+  'school.access.assignments.manage',
+] as const
+
+export const supportedPermissions = [
+  ...platformRolePermissions,
+  ...teacherWorkflowPermissions,
+] as const
+
+export const permissions = supportedPermissions
+
+export type Permission = typeof supportedPermissions[number]
+export type TeacherWorkflowPermission = typeof teacherWorkflowPermissions[number]
+
+const teacherWorkflowPermissionSet = new Set<string>(teacherWorkflowPermissions)
+
+export const roleAssignablePermissions: readonly Permission[] =
+  supportedPermissions.filter(
+    (permission) => !teacherWorkflowPermissionSet.has(permission),
+  )
 
 const ministryAdminPermissions = [
   'ministry.dashboard.read',
@@ -137,7 +169,8 @@ const teacherPermissions = [
 ] as const satisfies readonly Permission[]
 
 export const rolePermissions: Record<SchoolPulseRole, readonly Permission[]> = {
-  super_admin: permissions,
+  master_admin: platformRolePermissions,
+  super_admin: platformRolePermissions,
   ministry_admin: ministryAdminPermissions,
   school_administrator: schoolAdministratorPermissions,
   principal: principalPermissions,
@@ -233,7 +266,11 @@ export const hasAnyPermission = (role: SchoolPulseRole, requiredPermissions: rea
 export const hasAllPermissions = (role: SchoolPulseRole, requiredPermissions: readonly Permission[]) =>
   requiredPermissions.every((permission) => hasPermission(role, permission))
 
-export const ministryScopedRoles = ['super_admin', 'ministry_admin'] as const satisfies readonly SchoolPulseRole[]
+export const ministryScopedRoles = [
+  'master_admin',
+  'super_admin',
+  'ministry_admin',
+] as const satisfies readonly SchoolPulseRole[]
 
 export const schoolLeadershipRoles = [
   'school_administrator',
