@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { User } from 'firebase/auth'
 import type { AuthSession, SchoolPulseUserProfile } from './authTypes'
 import {
@@ -9,9 +9,15 @@ import {
   subscribeToAuthState,
 } from './authService'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
-import { hasAllPermissions, hasAnyPermission, hasPermission } from './permissions'
+import {
+  canUser,
+  canUserAny,
+  canUserAll,
+  canUserInSchool,
+} from './permissionResolver'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const authRequestId = useRef(0)
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<SchoolPulseUserProfile | null>(null)
@@ -19,8 +25,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = subscribeToAuthState(async (currentUser) => {
+      const requestId = ++authRequestId.current
+
       setStatus('loading')
       setUser(currentUser)
+      setProfile(null)
       setError(null)
 
       if (!currentUser) {
@@ -31,6 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         const currentProfile = await getUserProfile(currentUser.uid)
+
+        if (requestId !== authRequestId.current) return
 
         if (!currentProfile || currentProfile.status !== 'active') {
           setProfile(null)
@@ -43,13 +54,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(currentProfile)
         setStatus('authenticated')
       } catch (authError) {
+        if (requestId !== authRequestId.current) return
+
         setProfile(null)
         setStatus('unauthenticated')
         setError(authError instanceof Error ? authError.message : 'Unable to load SchoolPulse profile.')
       }
     })
 
-    return unsubscribe
+    return () => {
+      authRequestId.current += 1
+      unsubscribe()
+    }
   }, [])
 
   const session = useMemo<AuthSession | null>(() => {
@@ -75,9 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: signOutCurrentUser,
       resetPassword: sendPasswordReset,
       hasRole: (roles) => Boolean(role && roles.includes(role)),
-      can: (permission) => Boolean(role && hasPermission(role, permission)),
-      canAny: (requiredPermissions) => Boolean(role && hasAnyPermission(role, requiredPermissions)),
-      canAll: (requiredPermissions) => Boolean(role && hasAllPermissions(role, requiredPermissions)),
+      can: (permission) => Boolean(profile && canUser(profile, permission)),
+      canAny: (requiredPermissions) =>
+        Boolean(profile && canUserAny(profile, requiredPermissions)),
+      canAll: (requiredPermissions) =>
+        Boolean(profile && canUserAll(profile, requiredPermissions)),
+      canInSchool: (permission, schoolId) =>
+        Boolean(profile && canUserInSchool(profile, permission, schoolId)),
     }
   }, [error, profile, session, status, user])
 

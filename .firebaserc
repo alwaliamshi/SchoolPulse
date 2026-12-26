@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "demo-schoolpulse-local",
+    "production": "schoolpulse-yobe"
+  }
+}

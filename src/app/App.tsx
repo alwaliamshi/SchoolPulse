@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BadgeCheck,
@@ -14,21 +13,30 @@ import {
   FileText,
   GraduationCap,
   Home,
+  Info,
   Laptop2,
   Library,
+  Mail,
   MapPin,
   Menu,
   PanelsTopLeft,
+  Phone,
   Presentation,
   School,
   Search,
   Sparkles,
+  UserRound,
   Users,
 } from 'lucide-react'
-import { type ReactNode, useMemo, useState } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useParams } from 'react-router-dom'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import './App.css'
+import HomePage, { YobeMapMark } from './HomePage'
 import MediaUploader from '../features/gallery/components/MediaUploader'
+import AdminLogin from '../admin/pages/AdminLogin'
+import AdminDashboard from '../admin/pages/AdminDashboard'
+import { RequireAuth } from '../features/auth/RequireAuth'
+import { useAuth } from '../features/auth/useAuth'
 import {
   administration,
   aiFeatures,
@@ -64,64 +72,32 @@ const formatContent = (value?: string) => {
     : value
 }
 
-function FadeInSection({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-    >
-      {children}
-    </motion.div>
-  )
+const getTeacherInitials = (fullName: string) => {
+  const nameParts = fullName.trim().split(/\s+/).filter(Boolean)
+  const firstInitial = nameParts[0]?.[0] ?? ''
+  const lastInitial = nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : ''
+  return `${firstInitial}${lastInitial}`.toUpperCase()
 }
 
+const MapPreview = lazy(() => import('../features/map/MapPreview'))
+
 function AppShell() {
+  const { status, profile } = useAuth()
+  const pathname = useLocation().pathname
+  const isHomePage = pathname === '/'
+  const isMapPage = pathname === '/map'
+  const isPublicShellPage =
+    pathname.startsWith('/schools/') ||
+    pathname === '/resources' ||
+    pathname === '/teachers' ||
+    pathname.startsWith('/teachers/') ||
+    pathname === '/about' ||
+    pathname === '/contact'
+
+  console.log('AUTH STATUS:', status)
+  console.log('PROFILE:', profile)
+
   const [selectedSchool] = useState(schoolDirectory[0])
-  const whyCards = [
-    {
-      icon: BookOpen,
-      title: 'Teacher Empowerment',
-      subtitle: '',
-      description: 'Providing teachers with lesson notes, schemes of work, curriculum resources, and professional development opportunities to improve classroom teaching.',
-      buttonText: 'Visit School Dashboard',
-      href: '/schools/gss-damaturu',
-    },
-    {
-      icon: School,
-      title: 'Pilot School',
-      subtitle: 'Government Secondary School, Damaturu',
-      description: 'The first implementation of SchoolPulse Yobe, serving as a demonstration of how schools across the state can be digitally connected.',
-      buttonText: 'Visit School Dashboard',
-      href: '/schools/gss-damaturu',
-    },
-    {
-      icon: Compass,
-      title: 'Statewide Vision',
-      subtitle: '',
-      description: 'SchoolPulse Yobe is designed to grow from one pilot school into a scalable platform connecting secondary schools throughout Yobe State.',
-      buttonText: 'Explore the Interactive Map',
-      href: '#map-section',
-    },
-    {
-      icon: Sparkles,
-      title: 'Educational Innovation',
-      subtitle: '',
-      description: 'Combining technology, collaboration, and digital resources to support teachers, students, school leaders, and education stakeholders.',
-      buttonText: 'Learn More',
-      href: '/about',
-    },
-  ]
-  const featuredTeachers = [
-    teachers.find((teacher) => teacher.id === 'alwali-umara-amshi'),
-    teachers.find((teacher) => teacher.id === 'muhd-aminu-yusuf'),
-    teachers.find((teacher) => teacher.id === 'usman-bulama-ali'),
-    teachers.find((teacher) => teacher.id === 'khadija-abubakar-gujba'),
-    teachers.find((teacher) => teacher.id === 'abdul-bukar-dikwa'),
-    teachers.find((teacher) => teacher.id === 'aisha-shettima'),
-  ].filter((teacher): teacher is NonNullable<typeof teacher> => Boolean(teacher))
   const [search, setSearch] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [departmentFilter, setDepartmentFilter] = useState('All')
@@ -151,11 +127,11 @@ function AppShell() {
   }, [search, departmentFilter, subjectFilter, classFilter, sortOrder])
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${isHomePage ? ' app-shell-home' : ''}${isMapPage ? ' app-shell-map' : ''}${isPublicShellPage ? ' app-shell-public' : ''}`}>
       <header className="topbar">
         <Link to="/" className="brand">
           <div className="brand-mark">
-            <School size={18} />
+            <YobeMapMark className="brand-map-mark" />
           </div>
           <div>
             <strong>SchoolPulse Yobe</strong>
@@ -164,24 +140,32 @@ function AppShell() {
         </Link>
 
         <nav className="nav-links" aria-label="Primary navigation">
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/schools/gss-damaturu">Schools</NavLink>
-          <NavLink to="/resources">Resources</NavLink>
-          <NavLink to="/teachers">Academic Staff</NavLink>
-          <NavLink to="/about">About</NavLink>
-          <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/" end><Home className="nav-link-icon" size={15} aria-hidden="true" />Home</NavLink>
+          <NavLink to="/schools/gss-damaturu"><School className="nav-link-icon" size={15} aria-hidden="true" />Schools</NavLink>
+          <NavLink to="/resources"><BookOpen className="nav-link-icon" size={15} aria-hidden="true" />Resources</NavLink>
+          <NavLink to="/teachers"><Users className="nav-link-icon" size={15} aria-hidden="true" />Academic Staff</NavLink>
+          <NavLink to="/about"><Info className="nav-link-icon" size={15} aria-hidden="true" />About</NavLink>
+          <NavLink to="/contact"><Mail className="nav-link-icon" size={15} aria-hidden="true" />Contact</NavLink>
         </nav>
 
         <div className="nav-actions">
-          <button className="icon-button" type="button" aria-label="Search">
+          <button className="icon-button header-search" type="button" aria-label="Search">
             <Search size={18} />
           </button>
-          <button className="button ghost" type="button" onClick={() => setMobileOpen(!mobileOpen)}>
+          <button className="button ghost header-menu" type="button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation menu">
             <Menu size={18} />
           </button>
-          <Link className="button primary" to="/schools/gss-damaturu">
-            Sign In
-          </Link>
+          {status === "authenticated" ? (
+  <Link className="button primary" to="/admin/dashboard">
+    <UserRound className="nav-link-icon" size={17} aria-hidden="true" />
+    Dashboard
+  </Link>
+      ) : (
+  <Link className="button primary" to="/admin/login">
+    <UserRound className="nav-link-icon" size={17} aria-hidden="true" />
+    Sign In
+  </Link>
+      )}
         </div>
       </header>
 
@@ -198,169 +182,30 @@ function AppShell() {
 
       <main>
         <Routes>
+          <Route path="/" element={<HomePage selectedSchool={selectedSchool} />} />
+
           <Route
-            path="/"
+            path="/map"
             element={
-              <>
-                <FadeInSection className="hero-section">
-                  <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-                    <div className="eyebrow">
-                      <Sparkles size={16} /> Pilot School • Government Secondary School, Damaturu
-                    </div>
-                    <h1>Government Secondary School, Damaturu</h1>
-                    <p className="hero-subtitle">A forward-looking digital learning environment for students, teachers, and school leadership.</p>
-                    <p className="hero-description">
-                      SchoolPulse Yobe brings together school information, teaching resources, leadership updates, and digital engagement in a calm, professional experience designed for the future of education in Yobe State.
-                    </p>
-                    <div className="hero-actions">
-                      <Link className="button primary large" to="/schools/gss-damaturu">
-                        Explore Schools
-                      </Link>
-                      <a className="button secondary large" href="#map-section">
-                        Watch Demo
-                      </a>
-                    </div>
-                  </motion.div>
-                </FadeInSection>
-
-                <FadeInSection className="why-section" aria-label="Why SchoolPulse Yobe">
-                  <div className="why-heading">
-                    <div className="eyebrow"><Sparkles size={16} /> WHY SCHOOLPULSE YOBE?</div>
-                    <h2>Building a Connected Future for Education in Yobe State.</h2>
-                  </div>
-                  <div className="why-grid">
-                    {whyCards.map(({ icon: Icon, title, subtitle, description, buttonText, href }) => (
-                      <article key={title} className="why-card">
-                        <div className="why-icon">
-                          <Icon size={24} />
-                        </div>
-                        <h3>{title}</h3>
-                        {subtitle ? <p className="why-subtitle">{subtitle}</p> : null}
-                        <p className="why-description">{description}</p>
-                        {href.startsWith('#') ? (
-                          <a className="why-card-button" href={href}>
-                            {buttonText}
-                            <ArrowRight size={16} />
-                          </a>
-                        ) : (
-                          <Link className="why-card-button" to={href}>
-                            {buttonText}
-                            <ArrowRight size={16} />
-                          </Link>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                </FadeInSection>
-
-                <FadeInSection className="welcome-section">
-                  <div className="welcome-card">
-                    <div className="welcome-copy">
-                      <div className="eyebrow"><BadgeCheck size={16} /> Welcome to Government Secondary School, Damaturu</div>
-                      <h3>Building a thriving learning community through excellence, discipline, and opportunity.</h3>
-                      <p>
-                        Government Secondary School, Damaturu is committed to creating a nurturing academic environment where students grow in confidence, teachers are supported, and the school continues to evolve with the future of education in mind.
-                      </p>
-                      <p>
-                        Our approach combines strong values, a commitment to quality teaching, and a clear vision for digital learning that strengthens both learning outcomes and school communication.
-                      </p>
-                      <p className="welcome-signoff">Together, we are shaping a future of shared purpose and educational excellence.</p>
-                      <div className="welcome-signature">
-                        <strong>School Leadership</strong>
-                        <span>Government Secondary School, Damaturu</span>
-                      </div>
-                    </div>
-                    <div className="welcome-photo">
-                      <span>Leadership Portrait</span>
-                      <small>Official photo will be added soon</small>
-                    </div>
-                  </div>
-                </FadeInSection>
-
-                <FadeInSection className="teachers-section">
-                  <div className="section-heading">
-                    <div className="eyebrow"><GraduationCap size={16} /> Academic Staff</div>
-                    <h2>The heart of the school, supporting learning, growth, and academic excellence.</h2>
-                  </div>
-                  <div className="teacher-grid homepage-teachers">
-                    {featuredTeachers.map((teacher) => (
-                      <article key={teacher.id} className="teacher-card home-teacher-card">
-                        <div className="teacher-photo">Profile will be available soon</div>
-                        <div className="teacher-info">
-                          <h3>{teacher.fullName}</h3>
-                          <p><strong>Subject:</strong> {teacher.subject}</p>
-                          <p><strong>Classes:</strong> {teacher.classesTaught.join(', ')}</p>
-                          <p className="teacher-summary">{formatContent(teacher.biography)}</p>
-                        </div>
-                        <div className="teacher-actions">
-                          <Link className="button primary small" to={`/teachers/${teacher.id}`}>View Profile</Link>
-                          <Link className="button secondary small" to="/resources">Resources</Link>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </FadeInSection>
-
-                <FadeInSection className="map-section">
-                  <div className="section-heading">
-                    <div className="eyebrow"><MapPin size={16} /> Interactive Yobe Map</div>
-                    <h2>Locate schools and open a dynamic school experience.</h2>
-                  </div>
-                  <div className="map-card glass">
-                    <div className="map-toolbar">
-                      <div className="search-box">
-                        <Search size={16} />
-                        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search schools" />
-                      </div>
-                      <div className="select-pill">
-                        <Compass size={16} /> {selectedSchool.name}, {selectedSchool.location}
-                      </div>
-                    </div>
-                    <div className="map-area">
-                      <div className="map-svg" aria-label="Stylized Yobe State map">
-                        <div className="map-shape" />
-                        <button className="map-pin active" type="button">
-                          <MapPin size={16} />
-                        </button>
-                      </div>
-                      <div className="map-sidepanel">
-                        <div className="school-card">
-                          <h3>{selectedSchool.name}</h3>
-                          <p>{selectedSchool.location}</p>
-                          <div className="tag-row">
-                            <span>{selectedSchool.region}</span>
-                            <span>{selectedSchool.type}</span>
-                          </div>
-                          <Link className="button primary full" to={`/schools/${selectedSchool.slug}`}>
-                            Open School Dashboard
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </FadeInSection>
-
-                <FadeInSection className="section-grid">
-                  <div className="glass panel">
-                    <div className="eyebrow"><GraduationCap size={16} /> Teacher Empowerment</div>
-                    <h3>Providing teachers with lesson notes, schemes of work, teaching resources, and professional development tools.</h3>
-                  </div>
-                  <div className="glass panel">
-                    <div className="eyebrow"><BookOpen size={16} /> Digital Resource Centre</div>
-                    <h3>A centralized repository for curriculum, lesson notes, WAEC/NECO resources, and digital learning materials.</h3>
-                  </div>
-                  <div className="glass panel">
-                    <div className="eyebrow"><Building2 size={16} /> Connected Schools</div>
-                    <h3>A scalable platform designed to connect schools across Yobe State through technology and collaboration.</h3>
-                  </div>
-                  <div className="glass panel">
-                    <div className="eyebrow"><Library size={16} /> Pilot School</div>
-                    <h3>Government Secondary School, Damaturu</h3>
-                  </div>
-                </FadeInSection>
-              </>
+              <Suspense fallback={<p role="status">Loading map preview…</p>}>
+                <MapPreview />
+              </Suspense>
             }
           />
+          <Route path="/map-preview" element={<Navigate to="/map" replace />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+  path="/admin/dashboard"
+  element={
+    <RequireAuth
+      roles={['master_admin', 'super_admin']}
+      loginPath="/admin/login"
+      unauthorizedPath="/"
+    >
+      <AdminDashboard />
+    </RequireAuth>
+  }
+/>
 
           <Route path="/schools/:slug" element={<SchoolDashboard selectedSchool={selectedSchool} />} />
           <Route path="/resources" element={<ResourceCenter />} />
@@ -371,24 +216,56 @@ function AppShell() {
         </Routes>
       </main>
 
-      <footer className="footer">
-        <div>
-          <h4>SchoolPulse Yobe</h4>
-          <p>A Digital Education Initiative</p>
-          <p>Connecting Schools.<br />Empowering Teachers.<br />Transforming Education.</p>
-        </div>
-        <div>
-          <h4>Pilot Implementation</h4>
-          <p>Government Secondary School, Damaturu</p>
-          <p>Designed to support the future of digital education across Yobe State.</p>
-        </div>
-        <div>
-          <h4>Explore</h4>
-          <p>School Dashboard</p>
-          <p>Teaching Resources</p>
-          <p>Academic Staff</p>
-        </div>
-      </footer>
+      {isHomePage || isMapPage ? (
+        <footer className="footer homepage-footer">
+          <div className="homepage-footer-brand">
+            <YobeMapMark className="footer-map-mark" />
+            <div>
+              <h4>SchoolPulse Yobe</h4>
+              <p className="footer-tagline">A Digital Education Initiative</p>
+              <p>Connecting Schools. Empowering Teachers. Transforming Education.</p>
+            </div>
+          </div>
+          <div className="homepage-footer-pilot">
+            <span className="footer-icon-circle"><MapPin size={22} aria-hidden="true" /></span>
+            <div>
+              <h4>Pilot Implementation</h4>
+              <p>Government Secondary School, Damaturu</p>
+              <p className="footer-tagline">Designed to support the future of digital education across Yobe State.</p>
+            </div>
+          </div>
+          <div className="homepage-footer-explore">
+            <span className="footer-icon-circle"><Compass size={22} aria-hidden="true" /></span>
+            <div>
+              <h4>Explore</h4>
+              <div className="footer-explore-links">
+                <Link to={`/schools/${selectedSchool.slug}`}>School Dashboard</Link>
+                <Link to="/resources">Teaching Resources</Link>
+                <Link to="/teachers">Academic Staff</Link>
+              </div>
+            </div>
+          </div>
+        </footer>
+      ) : (
+        <footer className="footer">
+          <div>
+            <h4>SchoolPulse Yobe</h4>
+            <p>A Digital Education Initiative</p>
+            <p>Connecting Schools.<br />Empowering Teachers.<br />Transforming Education.</p>
+          </div>
+          <div>
+            <h4>Pilot Implementation</h4>
+            <p>Government Secondary School, Damaturu</p>
+            <p>Designed to support the future of digital education across Yobe State.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <p>School Dashboard</p>
+            <p>Teaching Resources</p>
+            <p>Academic Staff</p>
+          </div>
+        </footer>
+      )}
     </div>
   )
 }
@@ -618,85 +495,257 @@ function SchoolDashboard({ selectedSchool }: { selectedSchool: typeof schoolDire
 }
 
 function ResourceCenter() {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [subjectFilter, setSubjectFilter] = useState('all')
+  const [resourceFilter, setResourceFilter] = useState('all')
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const resourceTypes = useMemo(
+    () => [...new Set(resourcesBySubject.flatMap((item) => item.resources))],
+    [],
+  )
+  const filteredSubjects = useMemo(
+    () => resourcesBySubject.flatMap((item) => {
+      if (subjectFilter !== 'all' && item.subject !== subjectFilter) return []
+
+      const subjectMatchesQuery = item.subject.toLowerCase().includes(normalizedQuery)
+      const resources = item.resources.filter((resource) => (
+        (resourceFilter === 'all' || resource === resourceFilter)
+        && (!normalizedQuery || subjectMatchesQuery || resource.toLowerCase().includes(normalizedQuery))
+      ))
+
+      return resources.length > 0 ? [{ ...item, resources }] : []
+    }),
+    [normalizedQuery, resourceFilter, subjectFilter],
+  )
+  const hasActiveFilters = normalizedQuery.length > 0 || subjectFilter !== 'all' || resourceFilter !== 'all'
+
   return (
-    <section className="page-section">
-      <div className="section-heading">
-        <div className="eyebrow"><BookMarked size={16} /> Resource Centre</div>
-        <h2>Structured digital learning resources for every subject and every teacher.</h2>
-      </div>
-      <div className="resource-grid">
-        {resourcesBySubject.map((item) => {
-          const Icon = resourceIconMap[item.subject as keyof typeof resourceIconMap] || BookOpen
-          return (
-            <div key={item.subject} className="resource-card">
-              <div className="resource-card-head">
-                <div className="resource-icon"><Icon size={18} /></div>
-                <h4>{item.subject}</h4>
-              </div>
-              <div className="resource-list-chips">
-                {item.resources.map((resource) => (
-                  <span key={resource} className="resource-chip"><ClipboardList size={12} /> {resource}</span>
-                ))}
-              </div>
-              <button className="button ghost small" type="button">Open Pack</button>
+    <section className="page-section resources-page">
+      <header className="resource-intro">
+        <div className="resource-intro-copy">
+          <div className="resource-intro-eyebrow"><BookMarked size={16} aria-hidden="true" /> Resource Centre</div>
+          <h2>Structured digital learning resources for every subject and every teacher.</h2>
+        </div>
+        <div className="resource-intro-mark" aria-hidden="true">
+          <BookMarked size={38} />
+        </div>
+      </header>
+
+      <section className="resource-discovery" aria-label="Find resources">
+        <div className="resource-discovery-head">
+          <span className="resource-discovery-icon"><Search size={18} aria-hidden="true" /></span>
+          <div>
+            <h3>Find a resource</h3>
+            <p>Search by subject or category</p>
+          </div>
+          {hasActiveFilters && (
+            <button
+              className="resource-filter-reset"
+              type="button"
+              onClick={() => {
+                setSearchQuery('')
+                setSubjectFilter('all')
+                setResourceFilter('all')
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        <div className="resource-controls" role="search">
+          <label className="resource-control">
+            <span>Search resources</span>
+            <div className="resource-search-field">
+              <Search size={17} aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search subjects and categories"
+              />
             </div>
-          )
-        })}
-      </div>
+          </label>
+          <label className="resource-control">
+            <span>Subject</span>
+            <select value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}>
+              <option value="all">All subjects</option>
+              {resourcesBySubject.map((item) => <option key={item.subject} value={item.subject}>{item.subject}</option>)}
+            </select>
+          </label>
+          <label className="resource-control">
+            <span>Resource category</span>
+            <select value={resourceFilter} onChange={(event) => setResourceFilter(event.target.value)}>
+              <option value="all">All categories</option>
+              {resourceTypes.map((resource) => <option key={resource} value={resource}>{resource}</option>)}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section className="resource-collection" aria-labelledby="resource-collection-title">
+        <div className="resource-collection-heading">
+          <BookOpen size={20} aria-hidden="true" />
+          <h3 id="resource-collection-title">Browse by subject</h3>
+        </div>
+        {filteredSubjects.length > 0 ? (
+          <div className="resource-grid">
+            {filteredSubjects.map((item) => {
+              const Icon = resourceIconMap[item.subject as keyof typeof resourceIconMap] || BookOpen
+              return (
+                <article key={item.subject} className="resource-card">
+                  <div className="resource-card-head">
+                    <div className="resource-icon"><Icon size={18} aria-hidden="true" /></div>
+                    <h4>{item.subject}</h4>
+                  </div>
+                  <div className="resource-card-content">
+                    <p className="resource-list-label">Resource categories</p>
+                    <div className="resource-list-chips">
+                      {item.resources.map((resource) => (
+                        <span key={resource} className="resource-chip"><ClipboardList size={12} aria-hidden="true" /> {resource}</span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="resource-empty-state" role="status">
+            <BookOpen size={22} aria-hidden="true" />
+            <div>
+              <h3>No matching resources</h3>
+              <p>Try changing your search or filters.</p>
+            </div>
+          </div>
+        )}
+      </section>
     </section>
   )
 }
 
 function TeacherPortal({ departments, subjects, classes, filteredTeachers, search, setSearch, departmentFilter, setDepartmentFilter, subjectFilter, setSubjectFilter, classFilter, setClassFilter, sortOrder, setSortOrder }: { departments: string[]; subjects: string[]; classes: string[]; filteredTeachers: typeof teachers; search: string; setSearch: (value: string) => void; departmentFilter: string; setDepartmentFilter: (value: string) => void; subjectFilter: string; setSubjectFilter: (value: string) => void; classFilter: string; setClassFilter: (value: string) => void; sortOrder: string; setSortOrder: (value: string) => void }) {
   return (
-    <section className="page-section">
-      <div className="section-heading">
-        <div className="eyebrow"><GraduationCap size={16} /> Academic Staff</div>
-        <h2>Government Secondary School, Damaturu • 2026/2027 Academic Session</h2>
-        <p className="page-intro">Our academic staff are the heart of the school. Explore teacher profiles, subject areas, and the teaching resources that support learning across the campus.</p>
-      </div>
-
-      <div className="filters-grid">
-        <div className="search-box wide">
-          <Search size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search teacher name" />
+    <section className="page-section teacher-portal-page">
+      <header className="section-heading teacher-page-intro">
+        <div>
+          <div className="eyebrow"><GraduationCap size={16} aria-hidden="true" /> Academic Staff</div>
+          <h2>Government Secondary School, Damaturu • 2026/2027 Academic Session</h2>
+          <p className="teacher-intro-description">Our academic staff are the heart of the school. Explore teacher profiles, subject areas, and the teaching resources that support learning across the campus.</p>
         </div>
-        <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)}>
-          {departments.map((department) => <option key={department} value={department}>{department}</option>)}
-        </select>
-        <select value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}>
-          {subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
-        </select>
-        <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
-          {classes.map((cls) => <option key={cls} value={cls}>{cls}</option>)}
-        </select>
-        <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
-          <option value="asc">Alphabetical A–Z</option>
-          <option value="desc">Alphabetical Z–A</option>
-        </select>
-      </div>
+        <div className="teacher-intro-emblem" aria-hidden="true">
+          <GraduationCap size={36} />
+        </div>
+      </header>
 
-      <div className="teacher-grid">
-        {filteredTeachers.map((teacher) => (
-          <div key={teacher.id} className="teacher-card glass">
-            <div className="teacher-photo">Teacher Portrait<br /><small>Profile will be available soon</small></div>
-            <div className="teacher-info">
-              <h3>{teacher.fullName}</h3>
-              <p><strong>Department / Subject:</strong> {teacher.department} / {teacher.subject}</p>
-              <p><strong>Classes Taught:</strong> {teacher.classesTaught.join(', ')}</p>
-              <p><strong>Qualification:</strong> {formatContent(teacher.qualification)}</p>
-              <p><strong>Years of Service:</strong> {formatContent(teacher.yearsOfService)}</p>
-              <p><strong>Teaching Focus:</strong> {formatContent(teacher.biography)}</p>
+      <section className="teacher-discovery" aria-label="Find academic staff">
+        <div className="teacher-discovery-heading">
+          <span className="teacher-discovery-icon"><Search size={18} aria-hidden="true" /></span>
+          <div>
+            <h3>Find a teacher</h3>
+            <p>Search and refine the staff directory</p>
+          </div>
+        </div>
+
+        <div className="filters-grid teacher-filters">
+          <label className="teacher-filter teacher-filter-search">
+            <span>Search staff</span>
+            <div className="search-box teacher-search-box">
+              <Search size={16} aria-hidden="true" />
+              <input type="search" aria-label="Search teacher name" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search teacher name" />
             </div>
-            <div className="teacher-actions">
-              <button className="button primary small" type="button">Download Lesson Notes</button>
-              <Link className="button secondary small" to={`/teachers/${teacher.id}`}>View Profile</Link>
-              <button className="button ghost small" type="button">View Timetable</button>
-              <button className="button ghost small" type="button">Teaching Resources</button>
+          </label>
+          <label className="teacher-filter">
+            <span>Department</span>
+            <select aria-label="Filter by department" value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)}>
+              {departments.map((department) => <option key={department} value={department}>{department}</option>)}
+            </select>
+          </label>
+          <label className="teacher-filter">
+            <span>Subject</span>
+            <select aria-label="Filter by subject" value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}>
+              {subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
+            </select>
+          </label>
+          <label className="teacher-filter">
+            <span>Class</span>
+            <select aria-label="Filter by class" value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
+              {classes.map((cls) => <option key={cls} value={cls}>{cls}</option>)}
+            </select>
+          </label>
+          <label className="teacher-filter">
+            <span>Sort by name</span>
+            <select aria-label="Sort teachers by name" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+              <option value="asc">Alphabetical A–Z</option>
+              <option value="desc">Alphabetical Z–A</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section className="teacher-directory" aria-label="Teacher directory">
+        <div className="teacher-directory-heading">
+          <div>
+            <p>Academic staff</p>
+            <h3>Meet the team</h3>
+          </div>
+          <span className="teacher-directory-count">{filteredTeachers.length} {filteredTeachers.length === 1 ? 'teacher' : 'teachers'}</span>
+        </div>
+
+        {filteredTeachers.length > 0 ? (
+          <div className="teacher-grid">
+            {filteredTeachers.map((teacher) => (
+              <article key={teacher.id} className="teacher-card glass">
+                <div className="teacher-photo teacher-directory-portrait" role="img" aria-label={`Portrait placeholder for ${teacher.fullName}`}>
+                  <span className="teacher-avatar-initials" aria-hidden="true">{getTeacherInitials(teacher.fullName)}</span>
+                  <small>Profile will be available soon</small>
+                </div>
+                <div className="teacher-info">
+                  <h3>{teacher.fullName}</h3>
+                  <div className="teacher-identity-tags">
+                    <span><Building2 size={13} aria-hidden="true" />{teacher.department}</span>
+                    <span><BookOpen size={13} aria-hidden="true" />{teacher.subject}</span>
+                  </div>
+                  <dl className="teacher-info-list">
+                    <div>
+                      <dt>Classes Taught</dt>
+                      <dd>{teacher.classesTaught.join(', ')}</dd>
+                    </div>
+                    <div>
+                      <dt>Qualification</dt>
+                      <dd>{formatContent(teacher.qualification)}</dd>
+                    </div>
+                    <div>
+                      <dt>Years of Service</dt>
+                      <dd>{formatContent(teacher.yearsOfService)}</dd>
+                    </div>
+                    <div className="teacher-meta-wide">
+                      <dt>Teaching Focus</dt>
+                      <dd>{formatContent(teacher.biography)}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div className="teacher-actions">
+                  <Link className="button primary small teacher-profile-link" to={`/teachers/${teacher.id}`}>
+                    <UserRound size={15} aria-hidden="true" /> View Profile
+                  </Link>
+                  <button className="button secondary small teacher-action-unavailable" type="button" disabled>Download Lesson Notes</button>
+                  <button className="button ghost small teacher-action-unavailable" type="button" disabled>View Timetable</button>
+                  <button className="button ghost small teacher-action-unavailable" type="button" disabled>Teaching Resources</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="teacher-empty-state" role="status">
+            <span className="teacher-empty-icon"><Users size={24} aria-hidden="true" /></span>
+            <div>
+              <h3>No matching teachers</h3>
+              <p>Try adjusting your search or filters to find a staff profile.</p>
             </div>
           </div>
-        ))}
-      </div>
+        )}
+      </section>
     </section>
   )
 }
@@ -706,62 +755,120 @@ function TeacherProfilePage() {
   const teacher = teachers.find((entry) => entry.id === teacherId)
 
   if (!teacher) {
-    return <section className="page-section"><h2>Teacher not found</h2></section>
+    return (
+      <section className="page-section teacher-profile-page">
+        <div className="teacher-profile-not-found" role="status">
+          <h2>Teacher not found</h2>
+        </div>
+      </section>
+    )
   }
 
+  const profileGroups = [
+    {
+      title: 'Teaching & Planning',
+      icon: CalendarDays,
+      panels: [
+        { title: 'Weekly Timetable', content: teacher.timetable },
+        { title: 'Lesson Notes Repository', content: teacher.lessonNotes },
+        { title: 'Scheme of Work', content: 'Coming Soon' },
+        { title: 'Curriculum', content: 'Coming Soon' },
+      ],
+    },
+    {
+      title: 'Learning & Assessment',
+      icon: BadgeCheck,
+      panels: [
+        { title: 'Assignments', content: 'Coming Soon' },
+        { title: 'WAEC / NECO Resources', content: 'Coming Soon' },
+      ],
+    },
+    {
+      title: 'Professional & School Life',
+      icon: Building2,
+      panels: [
+        { title: 'Gallery', content: 'Coming Soon' },
+        { title: 'Professional Development Certificates', content: teacher.professionalDevelopment },
+        { title: 'Classroom Announcements', content: 'Coming Soon' },
+      ],
+    },
+  ]
+
   return (
-    <section className="page-section">
+    <section className="page-section teacher-profile-page">
       <div className="teacher-profile-card glass">
-        <div className="teacher-photo large">Teacher Portrait<br /><small>Profile will be available soon</small></div>
+        <div className="teacher-photo large teacher-profile-portrait" role="img" aria-label={`Portrait placeholder for ${teacher.fullName}`}>
+          <span className="teacher-avatar-initials" aria-hidden="true">{getTeacherInitials(teacher.fullName)}</span>
+          <small>Profile will be available soon</small>
+        </div>
         <div className="teacher-profile-info">
           <div className="eyebrow"><GraduationCap size={16} /> Teacher Profile</div>
           <h2>{teacher.fullName}</h2>
-          <p><strong>Department:</strong> {teacher.department}</p>
-          <p><strong>Subject:</strong> {teacher.subject}</p>
-          <p><strong>Classes Taught:</strong> {teacher.classesTaught.join(', ')}</p>
-          <p><strong>Qualification:</strong> {formatContent(teacher.qualification)}</p>
-          <p><strong>Years of Service:</strong> {formatContent(teacher.yearsOfService)}</p>
-          <p><strong>Teaching Focus:</strong> {formatContent(teacher.biography)}</p>
+          <div className="teacher-profile-specialties">
+            <span><Building2 size={14} aria-hidden="true" /><small>Department</small>{teacher.department}</span>
+            <span><BookOpen size={14} aria-hidden="true" /><small>Subject</small>{teacher.subject}</span>
+          </div>
+          <dl className="teacher-profile-facts">
+            <div>
+              <dt>Classes Taught</dt>
+              <dd>{teacher.classesTaught.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Qualification</dt>
+              <dd>{formatContent(teacher.qualification)}</dd>
+            </div>
+            <div>
+              <dt>Years of Service</dt>
+              <dd>{formatContent(teacher.yearsOfService)}</dd>
+            </div>
+          </dl>
+          <div className="teacher-profile-contact" aria-label="Contact and location">
+            <div className="teacher-contact-item">
+              <Mail size={16} aria-hidden="true" />
+              <span><small>Email</small><strong>{formatContent(teacher.email)}</strong></span>
+            </div>
+            <div className="teacher-contact-item">
+              <Phone size={16} aria-hidden="true" />
+              <span><small>Phone</small><strong>{formatContent(teacher.phoneNumber)}</strong></span>
+            </div>
+            <div className="teacher-contact-item">
+              <MapPin size={16} aria-hidden="true" />
+              <span><small>Office</small><strong>{formatContent(teacher.officeLocation)}</strong></span>
+            </div>
+          </div>
+          <div className="teacher-profile-focus">
+            <span>Teaching Focus</span>
+            <p>{formatContent(teacher.biography)}</p>
+          </div>
         </div>
       </div>
 
-      <div className="section-grid">
-        <div className="glass panel">
-          <h3>Weekly Timetable</h3>
-          <p>{teacher.timetable}</p>
-        </div>
-        <div className="glass panel">
-          <h3>Lesson Notes Repository</h3>
-          <p>{teacher.lessonNotes}</p>
-        </div>
-        <div className="glass panel">
-          <h3>Scheme of Work</h3>
-          <p>Coming Soon</p>
-        </div>
-        <div className="glass panel">
-          <h3>Curriculum</h3>
-          <p>Coming Soon</p>
-        </div>
-        <div className="glass panel">
-          <h3>Assignments</h3>
-          <p>Coming Soon</p>
-        </div>
-        <div className="glass panel">
-          <h3>WAEC / NECO Resources</h3>
-          <p>Coming Soon</p>
-        </div>
-        <div className="glass panel">
-          <h3>Gallery</h3>
-          <p>Coming Soon</p>
-        </div>
-        <div className="glass panel">
-          <h3>Professional Development Certificates</h3>
-          <p>{teacher.professionalDevelopment}</p>
-        </div>
-        <div className="glass panel">
-          <h3>Classroom Announcements</h3>
-          <p>Coming Soon</p>
-        </div>
+      <div className="teacher-profile-groups">
+        {profileGroups.map((group, index) => {
+          const GroupIcon = group.icon
+          const headingId = `teacher-profile-group-${index}`
+
+          return (
+            <section key={group.title} className="teacher-profile-group" aria-labelledby={headingId}>
+              <div className="teacher-profile-group-heading">
+                <span><GroupIcon size={18} aria-hidden="true" /></span>
+                <h3 id={headingId}>{group.title}</h3>
+              </div>
+              <div className="teacher-profile-group-grid">
+                {group.panels.map(({ title, content }) => (
+                  <article key={title} className="teacher-profile-panel glass panel">
+                    <h4>{title}</h4>
+                    {content.trim().toLowerCase() === 'coming soon' ? (
+                      <span className="teacher-coming-soon">Coming Soon</span>
+                    ) : (
+                      <p>{content}</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )
+        })}
       </div>
     </section>
   )
@@ -769,7 +876,7 @@ function TeacherProfilePage() {
 
 function AboutSection() {
   return (
-    <section className="page-section">
+    <section className="page-section about-page">
       <div className="section-heading">
         <div className="eyebrow"><Compass size={16} /> About SchoolPulse Yobe</div>
         <h2>A state-wide digital ecosystem imagined for the future of education in Yobe.</h2>
@@ -805,7 +912,7 @@ function AboutSection() {
 
 function ContactSection() {
   return (
-    <section className="page-section">
+    <section className="page-section contact-page">
       <div className="section-heading">
         <div className="eyebrow"><Home size={16} /> Contact & Support</div>
         <h2>Built to support the Ministry of Education, schools, and education stakeholders.</h2>

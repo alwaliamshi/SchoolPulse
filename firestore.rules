@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function teacherRecordPath(teacherId) {
+      return /databases/$(database)/documents/teacherRecords/$(teacherId);
+    }
+
+    function activeUserProfile() {
+      return isAuthenticated()
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.authUid == request.auth.uid
+        && get(userPath(request.auth.uid)).data.status == 'active';
+    }
+
+    function hasPermission(permission) {
+      return activeUserProfile()
+        && get(userPath(request.auth.uid)).data.permissions is list
+        && permission in get(userPath(request.auth.uid)).data.permissions;
+    }
+
+    function hasSchoolPermission(permission, schoolId) {
+      return schoolId == 'gss-damaturu'
+        && hasPermission(permission)
+        && get(userPath(request.auth.uid)).data.schoolId == schoolId;
+    }
+
+    function isVerifiedLinkedTeacher(teacherId) {
+      return hasPermission('teacher.drafts.own.manage')
+        && get(userPath(request.auth.uid)).data.schoolId == 'gss-damaturu'
+        && get(userPath(request.auth.uid)).data.teacherId == teacherId
+        && exists(teacherRecordPath(teacherId))
+        && get(teacherRecordPath(teacherId)).data.teacherId == teacherId
+        && get(teacherRecordPath(teacherId)).data.schoolId == 'gss-damaturu'
+        && get(teacherRecordPath(teacherId)).data.verificationStatus == 'verified'
+        && get(teacherRecordPath(teacherId)).data.archiveStatus == 'active';
+    }
+
+    function validTeacherDraft(data, teacherId) {
+      return data.keys().hasAll([
+          'teacherId',
+          'ownerUid',
+          'schoolId',
+          'department',
+          'subject',
+          'biography',
+        ])
+        && data.keys().hasOnly([
+          'teacherId',
+          'ownerUid',
+          'schoolId',
+          'department',
+          'subject',
+          'biography',
+        ])
+        && data.teacherId == teacherId
+        && data.ownerUid == request.auth.uid
+        && data.schoolId == 'gss-damaturu'
+        && data.department is string
+        && data.subject is string
+        && data.biography is string;
+    }
+
+    function validPublishedProjection(teacherId, data) {
+      return data.keys().hasAll([
+          'name',
+          'department',
+          'subject',
+          'biography',
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'department',
+          'subject',
+          'biography',
+        ])
+        && data.name is string
+        && data.department is string
+        && data.subject is string
+        && data.biography is string
+        && exists(teacherRecordPath(teacherId))
+        && get(teacherRecordPath(teacherId)).data.teacherId == teacherId
+        && get(teacherRecordPath(teacherId)).data.schoolId == 'gss-damaturu'
+        && get(teacherRecordPath(teacherId)).data.verificationStatus == 'verified'
+        && get(teacherRecordPath(teacherId)).data.publicationStatus == 'published'
+        && get(teacherRecordPath(teacherId)).data.archiveStatus == 'active'
+        && data.name == get(teacherRecordPath(teacherId)).data.canonicalName
+        && data.department == get(teacherRecordPath(teacherId)).data.department
+        && data.subject == get(teacherRecordPath(teacherId)).data.subject
+        && data.biography == get(teacherRecordPath(teacherId)).data.biography;
+    }
+
+    match /users/{uid} {
+      allow get: if isAuthenticated()
+        && request.auth.uid == uid
+        && resource.data.authUid == request.auth.uid;
+      allow list: if false;
+
+      allow update: if isAuthenticated()
+        && request.auth.uid == uid
+        && resource.data.authUid == request.auth.uid
+        && resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt'])
+        && request.resource.data.lastLoginAt is timestamp;
+
+      allow create, delete: if false;
+    }
+
+    match /roles/{roleId} {
+      allow read, write: if false;
+    }
+
+    match /teacherRecords/{teacherId} {
+      allow get, list: if hasSchoolPermission(
+        'teacher.records.private.read',
+        resource.data.schoolId,
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /teacherDrafts/{teacherId} {
+      allow get: if isVerifiedLinkedTeacher(teacherId)
+        && resource.data.teacherId == teacherId
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.schoolId == 'gss-damaturu';
+      allow list: if false;
+
+      allow create: if isVerifiedLinkedTeacher(teacherId)
+        && validTeacherDraft(request.resource.data, teacherId);
+
+      allow update: if isVerifiedLinkedTeacher(teacherId)
+        && resource.data.teacherId == teacherId
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.schoolId == 'gss-damaturu'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['department', 'subject', 'biography'])
+        && validTeacherDraft(request.resource.data, teacherId);
+
+      allow delete: if false;
+    }
+
+    match /teacherSubmissions/{submissionId} {
+      allow get, list: if hasSchoolPermission(
+        'teacher.submissions.review',
+        resource.data.schoolId,
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /teacherReviewEvents/{eventId} {
+      allow get, list: if hasSchoolPermission(
+        'teacher.submissions.review',
+        resource.data.schoolId,
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /teacherPublicProfiles/{teacherId} {
+      allow get: if validPublishedProjection(teacherId, resource.data);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /teacherAuditEvents/{eventId} {
+      allow get, list: if hasSchoolPermission(
+        'teacher.audit.read',
+        resource.data.schoolId,
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /teacherDocuments/{documentId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

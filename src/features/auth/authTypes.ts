@@ -1,7 +1,15 @@
 import type { Timestamp } from 'firebase/firestore'
-import type { Permission, SchoolPulseRole } from './permissions'
+import type { SchoolPulseRole, TeacherWorkflowPermission } from './permissions'
 
-export type UserStatus = 'active' | 'inactive' | 'pending' | 'suspended' | 'archived'
+export const userStatuses = [
+  'active',
+  'inactive',
+  'pending',
+  'suspended',
+  'archived',
+] as const
+
+export type UserStatus = typeof userStatuses[number]
 
 export interface SchoolPulseUserProfile {
   id: string
@@ -11,7 +19,7 @@ export interface SchoolPulseUserProfile {
   phoneNumber?: string
   photoUrl?: string
   role: SchoolPulseRole
-  permissions?: Permission[]
+  permissions?: TeacherWorkflowPermission[]
   schoolId?: string
   teacherId?: string
   studentId?: string
